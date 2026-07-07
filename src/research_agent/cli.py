@@ -24,6 +24,11 @@ def main() -> int:
         action="store_true",
         help="Print the full ResearchReport as JSON.",
     )
+    parser.add_argument(
+        "--agent-ui",
+        action="store_true",
+        help="Also log this run with Weave Agents UI conversation, LLM, and tool spans.",
+    )
     args = parser.parse_args()
 
     question = " ".join(args.question).strip()
@@ -38,10 +43,12 @@ def main() -> int:
     llm = ClaudeClient(
         api_key=settings.anthropic_api_key,
         model=settings.anthropic_model,
+        trace_agent_spans=args.agent_ui,
     )
     search_client = TavilySearchClient(
         api_key=settings.tavily_api_key,
         default_max_results=settings.max_search_results,
+        trace_agent_spans=args.agent_ui,
     )
     agent = build_research_agent(
         llm=llm,
@@ -51,7 +58,12 @@ def main() -> int:
         max_sources_for_answer=settings.max_sources_for_answer,
     )
 
-    report = agent.run(question)
+    report = agent.run(
+        question,
+        use_agent_ui=args.agent_ui,
+        agent_name=settings.weave_agent_name,
+        model=settings.anthropic_model,
+    )
     if args.json:
         print(_report_json(report))
     else:

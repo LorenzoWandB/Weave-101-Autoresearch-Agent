@@ -19,6 +19,7 @@ class Settings(BaseModel):
     weave_project: str
     anthropic_api_key: str
     tavily_api_key: str
+    weave_agent_name: str = "weave-101-autoresearch-agent"
     anthropic_model: str = "claude-haiku-4-5"
     max_research_rounds: int = Field(default=2, ge=1, le=5)
     max_search_results: int = Field(default=5, ge=1, le=10)
@@ -56,6 +57,10 @@ class Settings(BaseModel):
             weave_project=required["WEAVE_PROJECT"] or "",
             anthropic_api_key=required["ANTHROPIC_API_KEY"] or "",
             tavily_api_key=required["TAVILY_API_KEY"] or "",
+            weave_agent_name=os.getenv(
+                "WEAVE_AGENT_NAME",
+                "weave-101-autoresearch-agent",
+            ),
             anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-haiku-4-5"),
             max_research_rounds=max_research_rounds,
         )

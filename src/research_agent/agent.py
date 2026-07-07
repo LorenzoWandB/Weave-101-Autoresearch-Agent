@@ -6,6 +6,7 @@ import json
 import re
 
 import weave
+from weave.conversation import Message
 
 from research_agent.clients import ClaudeClient, TavilySearchClient
 from research_agent.models import (
@@ -228,7 +229,55 @@ class ResearchAgent:
         }
 
     @weave.op()
-    def run(self, question: str) -> ResearchReport:
+    def run(
+        self,
+        question: str,
+        *,
+        use_agent_ui: bool = False,
+        agent_name: str = "weave-101-autoresearch-agent",
+        model: str = "",
+    ) -> ResearchReport:
+        if use_agent_ui:
+            return self._run_with_agent_ui(
+                question,
+                agent_name=agent_name,
+                model=model,
+            )
+        return self._run_loop(question)
+
+    def _run_with_agent_ui(
+        self,
+        question: str,
+        *,
+        agent_name: str,
+        model: str,
+    ) -> ResearchReport:
+        question = question.strip()
+        if not question:
+            raise ValueError("Question cannot be empty.")
+
+        with weave.start_conversation(
+            agent_name=agent_name,
+            model=model,
+            conversation_name=_conversation_name(question),
+        ) as conversation:
+            with conversation.start_turn(
+                user_message=question,
+                model=model,
+                agent_name=agent_name,
+            ) as turn:
+                report = self._run_loop(question)
+                turn.record(
+                    messages=[
+                        Message(role="user", content=question),
+                        Message(role="assistant", content=report.answer),
+                    ],
+                    agent_name=agent_name,
+                    model=model,
+                )
+                return report
+
+    def _run_loop(self, question: str) -> ResearchReport:
         question = question.strip()
         if not question:
             raise ValueError("Question cannot be empty.")
@@ -407,3 +456,10 @@ def _normalize_url(url: str) -> str:
 
 def _squash_whitespace(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
+
+
+def _conversation_name(question: str) -> str:
+    cleaned = _squash_whitespace(question)
+    if len(cleaned) <= 80:
+        return cleaned
+    return f"{cleaned[:77]}..."
