@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import weave
 from anthropic import Anthropic
 from tavily import TavilyClient
 
@@ -23,6 +24,7 @@ class ClaudeClient:
     def __getstate__(self) -> dict[str, str]:
         return {"model": self.model}
 
+    @weave.op()
     def complete(
         self,
         messages: list[dict[str, str]],
@@ -63,6 +65,7 @@ class TavilySearchClient:
     def __getstate__(self) -> dict[str, int]:
         return {"default_max_results": self.default_max_results}
 
+    @weave.op()
     def search(self, query: str, max_results: int | None = None) -> list[SearchResult]:
         response = self._client.search(
             query=query,
@@ -83,6 +86,7 @@ class TavilySearchClient:
             if item.get("url")
         ]
 
+    @weave.op()
     def extract(self, urls: list[str]) -> dict[str, str]:
         if not urls:
             return {}

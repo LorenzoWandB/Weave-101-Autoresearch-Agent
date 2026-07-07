@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import sys
 
+import weave
+
 from research_agent.agent import build_research_agent
 from research_agent.clients import ClaudeClient, TavilySearchClient
 from research_agent.config import ConfigurationError, Settings
@@ -30,6 +32,8 @@ def main() -> int:
     except ConfigurationError as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         return 2
+
+    weave.init(settings.weave_project_path)
 
     llm = ClaudeClient(
         api_key=settings.anthropic_api_key,

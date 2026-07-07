@@ -1,9 +1,11 @@
-"""Explicit OOP research loop for the course baseline."""
+"""Explicit OOP research loop with Weave ops around each step."""
 
 from __future__ import annotations
 
 import json
 import re
+
+import weave
 
 from research_agent.clients import ClaudeClient, TavilySearchClient
 from research_agent.models import (
@@ -25,6 +27,7 @@ class ResearchPlanner:
     def __getstate__(self) -> dict[str, str]:
         return {"component": "ResearchPlanner"}
 
+    @weave.op()
     def plan_research(self, question: str) -> ResearchPlan:
         system = (
             "You plan web research. Return only JSON with keys: "
@@ -49,6 +52,7 @@ class ResearchPlanner:
             needs_more_research=True,
         )
 
+    @weave.op()
     def reason_about_gaps(
         self,
         question: str,
@@ -97,6 +101,7 @@ class EvidenceReader:
     def __getstate__(self) -> dict[str, int]:
         return {"max_sources": self.max_sources}
 
+    @weave.op()
     def read_evidence(self, search_results: list[SearchResult]) -> list[Evidence]:
         unique_results = _dedupe_search_results(search_results)
         urls = [result.url for result in unique_results[: self.max_sources]]
@@ -130,6 +135,7 @@ class AnswerSynthesizer:
     def __getstate__(self) -> dict[str, str]:
         return {"component": "AnswerSynthesizer"}
 
+    @weave.op()
     def answer(self, question: str, evidence: list[Evidence]) -> str:
         if not evidence:
             return (
@@ -162,6 +168,7 @@ class QualityChecker:
     def __getstate__(self) -> dict[str, str]:
         return {"component": "QualityChecker"}
 
+    @weave.op()
     def check_answer(self, answer: str, sources: list[Evidence]) -> QualityCheck:
         source_ids = {source.source_id for source in sources}
         citation_ids = {int(value) for value in re.findall(r"\[(\d+)\]", answer)}
@@ -220,6 +227,7 @@ class ResearchAgent:
             "max_sources_for_answer": self.max_sources_for_answer,
         }
 
+    @weave.op()
     def run(self, question: str) -> ResearchReport:
         question = question.strip()
         if not question:

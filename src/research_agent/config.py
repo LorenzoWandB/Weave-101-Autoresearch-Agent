@@ -15,6 +15,8 @@ class ConfigurationError(RuntimeError):
 class Settings(BaseModel):
     """Runtime settings loaded from environment variables."""
 
+    wandb_entity: str
+    weave_project: str
     anthropic_api_key: str
     tavily_api_key: str
     anthropic_model: str = "claude-haiku-4-5"
@@ -22,11 +24,17 @@ class Settings(BaseModel):
     max_search_results: int = Field(default=5, ge=1, le=10)
     max_sources_for_answer: int = Field(default=8, ge=1, le=20)
 
+    @property
+    def weave_project_path(self) -> str:
+        return f"{self.wandb_entity}/{self.weave_project}"
+
     @classmethod
     def from_env(cls) -> "Settings":
         load_dotenv()
 
         required = {
+            "WANDB_ENTITY": os.getenv("WANDB_ENTITY"),
+            "WEAVE_PROJECT": os.getenv("WEAVE_PROJECT"),
             "ANTHROPIC_API_KEY": os.getenv("ANTHROPIC_API_KEY"),
             "TAVILY_API_KEY": os.getenv("TAVILY_API_KEY"),
         }
@@ -44,6 +52,8 @@ class Settings(BaseModel):
             raise ConfigurationError("MAX_RESEARCH_ROUNDS must be an integer.") from error
 
         return cls(
+            wandb_entity=required["WANDB_ENTITY"] or "",
+            weave_project=required["WEAVE_PROJECT"] or "",
             anthropic_api_key=required["ANTHROPIC_API_KEY"] or "",
             tavily_api_key=required["TAVILY_API_KEY"] or "",
             anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-haiku-4-5"),
