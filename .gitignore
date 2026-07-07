@@ -1,0 +1,52 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.cert
+*.crt
+
+# Python virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Python caches and build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+# Test, lint, type-check, and coverage caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.tox/
+.nox/
+.hypothesis/
+
+# W&B / Weave local runtime output
+wandb/
+weave/
+.weave/
+
+# Local editor, OS, and assistant state
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+.claude/*.local.json
+.codex/
+.agents/
